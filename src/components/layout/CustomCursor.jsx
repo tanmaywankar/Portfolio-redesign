@@ -96,6 +96,14 @@ export const CustomCursor = () => {
         return;
       }
 
+      // Restore native cursor inside elements marked with data-native-cursor="true" (e.g. PDF viewer)
+      if (target.closest('[data-native-cursor="true"]')) {
+        activeElementRef.current = null;
+        setMode('default');
+        setIsVisible(false);
+        return;
+      }
+
       // Priority 1: Card Target strictly for project schematic visual or project title heading
       const cardTarget = target.closest('[data-cursor="card"]');
       if (cardTarget) {
@@ -138,6 +146,13 @@ export const CustomCursor = () => {
         curPos.current.x = e.clientX;
         curPos.current.y = e.clientY;
         hasInitializedPos.current = true;
+      }
+
+      if (e.target && e.target.closest && e.target.closest('[data-native-cursor="true"]')) {
+        setIsVisible(false);
+        activeElementRef.current = null;
+        setMode('default');
+        return;
       }
 
       setIsVisible(true);

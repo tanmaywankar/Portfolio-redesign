@@ -37,6 +37,17 @@
   cursor: none !important;
 }
 
+/* Restore normal system cursor inside PDF viewer and marked regions */
+.custom-cursor-active [data-native-cursor="true"],
+.custom-cursor-active [data-native-cursor="true"] * {
+  cursor: auto !important;
+}
+
+.custom-cursor-active [data-native-cursor="true"] a,
+.custom-cursor-active [data-native-cursor="true"] button {
+  cursor: pointer !important;
+}
+
 /* Custom Interactive Cursor Hardware Acceleration Styles */
 .custom-cursor-container,
 .custom-cursor-container * {

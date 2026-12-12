@@ -133,8 +133,9 @@ export const ResumeModal = ({ isOpen, onClose, pdfUrl = RESUME_PDF_URL }) => {
 
         const pageWrapper = document.createElement('div');
         pageWrapper.className =
-          'resume-print-page bg-white border-2 border-ink dark:border-white shadow-brutalist dark:shadow-[4px_4px_0px_0px_#002BFF] overflow-hidden';
+          'resume-print-page relative bg-white border-2 border-ink dark:border-white shadow-brutalist dark:shadow-[4px_4px_0px_0px_#002BFF] overflow-hidden';
         pageWrapper.style.width = `${Math.floor(viewport.width)}px`;
+        pageWrapper.style.height = `${Math.floor(viewport.height)}px`;
 
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
@@ -145,6 +146,12 @@ export const ResumeModal = ({ isOpen, onClose, pdfUrl = RESUME_PDF_URL }) => {
         canvas.style.display = 'block';
 
         pageWrapper.appendChild(canvas);
+
+        // Build interactive link annotation overlay so PDF links are clickable
+        const linkLayer = document.createElement('div');
+        linkLayer.className = 'resume-link-layer absolute inset-0 pointer-events-none';
+        pageWrapper.appendChild(linkLayer);
+
         container.appendChild(pageWrapper);
 
         const renderContext = {
@@ -162,6 +169,53 @@ export const ResumeModal = ({ isOpen, onClose, pdfUrl = RESUME_PDF_URL }) => {
           if (err?.name !== 'RenderingCancelledException') {
             console.error(`Error rendering page ${pageNum}:`, err);
           }
+          continue;
+        }
+
+        if (cancelled) return;
+
+        // Render clickable <a> overlays for all Link annotations on this page
+        try {
+          const annotations = await page.getAnnotations();
+          if (cancelled) return;
+
+          annotations
+            .filter(
+              (annot) =>
+                annot.subtype === 'Link' &&
+                annot.url &&
+                Array.isArray(annot.rect) &&
+                annot.rect.length === 4
+            )
+            .forEach((annot) => {
+              const [x1, y1, x2, y2] = annot.rect;
+              const p1 = viewport.convertToViewportPoint(x1, y1);
+              const p2 = viewport.convertToViewportPoint(x2, y2);
+              const left = Math.min(p1[0], p2[0]);
+              const top = Math.min(p1[1], p2[1]);
+              const width = Math.abs(p2[0] - p1[0]);
+              const height = Math.abs(p2[1] - p1[1]);
+
+              const link = document.createElement('a');
+              link.href = annot.url;
+              if (!annot.url.startsWith('mailto:')) {
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+              }
+              link.title = annot.url;
+              link.setAttribute('aria-label', annot.url);
+              link.className =
+                'pointer-events-auto absolute block transition-colors hover:bg-cobalt/15 hover:outline hover:outline-1 hover:outline-cobalt/60 rounded-[1px]';
+              link.style.left = `${left}px`;
+              link.style.top = `${top}px`;
+              link.style.width = `${width}px`;
+              link.style.height = `${height}px`;
+              link.style.cursor = 'pointer';
+
+              linkLayer.appendChild(link);
+            });
+        } catch (err) {
+          console.error(`Error loading annotations on page ${pageNum}:`, err);
         }
       }
     };
@@ -347,6 +401,7 @@ export const ResumeModal = ({ isOpen, onClose, pdfUrl = RESUME_PDF_URL }) => {
       <div
         ref={scrollContainerRef}
         data-lenis-prevent
+        data-native-cursor="true"
         onClick={(e) => {
           if (e.target === scrollContainerRef.current) {
             onClose();
