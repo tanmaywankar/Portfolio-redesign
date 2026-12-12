@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { Hero } from './components/hero/Hero';
 import { TopProjects } from './components/projects/TopProjects';
@@ -9,9 +9,42 @@ import { CustomCursor } from './components/layout/CustomCursor';
 import { LoadingScreen } from './components/layout/LoadingScreen';
 import { useLenis } from './hooks/useLenis';
 
+const ResumeModal = lazy(() => import('./components/resume/ResumeModal'));
+
 export const App = () => {
   // Initialize Lenis smooth scroll for desktop with touch protection
   useLenis();
+
+  const [isResumeOpen, setIsResumeOpen] = useState(
+    () => typeof window !== 'undefined' && window.location.hash === '#resume'
+  );
+
+  const openResume = useCallback(() => {
+    setIsResumeOpen(true);
+    if (window.location.hash !== '#resume') {
+      window.history.replaceState(null, '', '#resume');
+    }
+  }, []);
+
+  const closeResume = useCallback(() => {
+    setIsResumeOpen(false);
+    if (window.location.hash === '#resume') {
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + window.location.search
+      );
+    }
+  }, []);
+
+  // Support opening/closing via URL hash (e.g. #resume)
+  useEffect(() => {
+    const handleHashChange = () => {
+      setIsResumeOpen(window.location.hash === '#resume');
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   // Detect Android & mobile devices to ensure grayscale filter is removed
   useEffect(() => {
@@ -31,12 +64,18 @@ export const App = () => {
       <CustomCursor />
       <Navbar />
       <main>
-        <Hero />
+        <Hero onOpenResume={openResume} />
         <TopProjects />
         <OtherProjectsGrid />
         <SkillsEducation />
       </main>
       <Footer />
+
+      {isResumeOpen && (
+        <Suspense fallback={null}>
+          <ResumeModal isOpen={isResumeOpen} onClose={closeResume} />
+        </Suspense>
+      )}
     </div>
   );
 };

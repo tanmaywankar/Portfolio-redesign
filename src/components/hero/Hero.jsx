@@ -1,7 +1,7 @@
 import React from 'react';
 import { HeroGraphic } from './HeroGraphic';
 
-export const Hero = () => {
+export const Hero = ({ onOpenResume }) => {
   return (
     <section
       className="max-w-6xl mx-auto px-6 sm:px-10 pt-12 sm:pt-16 md:pt-24 pb-16"
@@ -28,15 +28,14 @@ export const Hero = () => {
               ↘ VIEW PROJECTS
             </a>
 
-            <a
-              href="https://drive.google.com/drive/folders/13IOpDjW1-B-lAI2TdfgsNt-9oyrh-eGD?usp=drive_link"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={onOpenResume}
               data-cursor="morph"
               className="inline-flex items-center justify-center px-6 py-3.5 bg-white dark:bg-charcoalCard text-ink dark:text-white border-2 border-ink dark:border-white font-mono text-xs font-bold uppercase tracking-wider shadow-brutalist dark:shadow-[4px_4px_0px_0px_#002BFF] transition-all hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black active:translate-x-[2px] active:translate-y-[2px]"
             >
               RESUME
-            </a>
+            </button>
           </div>
         </div>
 

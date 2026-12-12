@@ -122,3 +122,38 @@ html.is-android [class*="grayscale"]:not(.hero-portrait) {
     -webkit-filter: none !important;
   }
 }
+
+/* Clean print layout when printing the resume viewer directly */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .resume-modal-root,
+  .resume-modal-root .resume-print-area,
+  .resume-modal-root .resume-print-area * {
+    visibility: visible;
+  }
+  .resume-modal-root {
+    position: static !important;
+    background: #ffffff !important;
+  }
+  .resume-modal-toolbar {
+    display: none !important;
+  }
+  .resume-modal-scroll {
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+  .resume-print-page {
+    border: none !important;
+    box-shadow: none !important;
+    page-break-after: always;
+    break-after: page;
+    width: 100% !important;
+  }
+  .resume-print-page canvas {
+    width: 100% !important;
+    height: auto !important;
+  }
+}
