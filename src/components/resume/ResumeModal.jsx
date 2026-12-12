@@ -73,7 +73,7 @@ export const ResumeModal = ({ isOpen, onClose, pdfUrl = RESUME_PDF_URL }) => {
     setIsLoading(true);
     setError(null);
 
-    const loadingTask = pdfjsLib.getDocument(pdfUrl);
+    const loadingTask = pdfjsLib.getDocument({ url: pdfUrl });
     loadingTask.promise
       .then((doc) => {
         if (cancelled) {
