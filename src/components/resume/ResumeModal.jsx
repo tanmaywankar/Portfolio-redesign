@@ -68,7 +68,6 @@ export const ResumeModal = ({ isOpen, onClose, pdfUrl = RESUME_PDF_URL }) => {
     if (!isOpen) return;
 
     let cancelled = false;
-    let loadedDoc = null;
 
     setIsLoading(true);
     setError(null);
@@ -77,10 +76,8 @@ export const ResumeModal = ({ isOpen, onClose, pdfUrl = RESUME_PDF_URL }) => {
     loadingTask.promise
       .then((doc) => {
         if (cancelled) {
-          doc.destroy();
           return;
         }
-        loadedDoc = doc;
         setPdfDoc(doc);
         setNumPages(doc.numPages);
         setIsLoading(false);
@@ -94,12 +91,11 @@ export const ResumeModal = ({ isOpen, onClose, pdfUrl = RESUME_PDF_URL }) => {
 
     return () => {
       cancelled = true;
-      loadingTask.destroy().catch(() => {});
-      if (loadedDoc) {
-        loadedDoc.destroy().catch(() => {});
+      try {
+        Promise.resolve(loadingTask?.destroy?.()).catch(() => {});
+      } catch {
+        // ignore
       }
-      setPdfDoc(null);
-      setNumPages(0);
     };
   }, [isOpen, pdfUrl]);
 
